@@ -1,0 +1,2 @@
+asset,record_key,priority,score,matched_fields,changed_fields
+CSV,R0010,HIGH_MATCH,80,member_id|email,member_id|email

@@ -1,0 +1,3 @@
+artifact_id,decision,reason
+A01,confirmed,Simulated source contact in generated summary
+A02,false_positive,Documentation placeholder verified by demo reviewer

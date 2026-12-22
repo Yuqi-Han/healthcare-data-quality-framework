@@ -1,0 +1,7 @@
+asset,rows,exceptions,status
+SQLite,100,0,PASS
+CSV,100,0,PASS
+JSON,100,0,PASS
+XML,100,0,PASS
+Fixed,100,0,PASS
+EDI-like,100,0,PASS

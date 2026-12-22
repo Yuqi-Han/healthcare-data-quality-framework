@@ -1,0 +1,7 @@
+field,classification,action,weight
+record_id,technical,keep,0
+member_id,identifier,token,45
+surname,demographic,substitute,15
+email,contact,replace,35
+birth_date,demographic,shift,5
+plan,operational,keep,0

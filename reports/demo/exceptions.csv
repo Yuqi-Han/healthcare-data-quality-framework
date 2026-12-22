@@ -1,0 +1,32 @@
+row_id,encounter_id,rule,issue
+1,,DQ01,Missing encounter ID
+2,E0002,DQ02,Duplicate encounter ID
+3,E0002,DQ02,Duplicate encounter ID
+3,E0002,DQ03,Missing patient ID
+4,E0003,DQ04,Unknown patient reference
+5,E0004,DQ05,Missing or invalid admission date
+6,E0005,DQ06,Invalid discharge date
+7,E0006,DQ07,Discharge before admission
+9,E0008,DQ08,Closed visit without discharge
+10,E0009,DQ09,Unknown visit status
+15,E0014,DQ10,Open visit with discharge
+31,E0030,DQ04,Unknown patient reference
+32,E0031,DQ04,Unknown patient reference
+33,E0032,DQ04,Unknown patient reference
+34,E0033,DQ04,Unknown patient reference
+35,E0034,DQ04,Unknown patient reference
+36,E0035,DQ04,Unknown patient reference
+37,E0036,DQ04,Unknown patient reference
+38,E0037,DQ04,Unknown patient reference
+39,E0038,DQ04,Unknown patient reference
+40,E0039,DQ04,Unknown patient reference
+41,E0040,DQ04,Unknown patient reference
+42,E0041,DQ04,Unknown patient reference
+43,E0042,DQ04,Unknown patient reference
+44,E0043,DQ04,Unknown patient reference
+45,E0044,DQ04,Unknown patient reference
+46,E0045,DQ04,Unknown patient reference
+47,E0046,DQ04,Unknown patient reference
+48,E0047,DQ04,Unknown patient reference
+49,E0048,DQ04,Unknown patient reference
+50,E0049,DQ04,Unknown patient reference

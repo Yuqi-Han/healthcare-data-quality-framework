@@ -1,0 +1,5 @@
+asset,record_key,priority,score,matched_fields,changed_fields
+SQLite,R0001,RESIDUAL,15,surname,surname
+JSON,R0003,RESIDUAL,35,email,email
+Fixed,R0005,CHECKOUT,0,,plan
+EDI-like,R0008,RESIDUAL,5,birth_date,birth_date

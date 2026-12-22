@@ -1,0 +1,16 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Encounter quality | Synthetic data</title>
+<style>
+*{box-sizing:border-box}body{margin:4vh auto;padding:0 4%;max-width:1060px;background:#f2f6f7;color:#18334b;font:16px/1.4 system-ui}
+header{background:#102f44;color:white;padding:24px 5%;border-radius:16px}small{letter-spacing:2px;color:#91dfd7}h1{margin:12px 0 0;font-size:clamp(22px,4vw,36px)}
+b{float:right;padding:5px 12px;border-radius:6px;background:#fde5b4;color:#894012}b.PASS{background:#adf1db;color:#135a54}
+section{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:12px;margin:18px 0}div,article{padding:18px;background:white;border-radius:12px}
+strong{display:block;font-size:28px}h2{margin:0;font-size:20px}table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{padding:8px 4px;border-bottom:1px solid #e3ebef}td:first-child{color:#526b7c;font:13px monospace}td:nth-child(3){width:36%}th{text-align:right}i{display:block;background:#087e80;height:10px;border-radius:4px}a{color:#086a75}p,footer{font-size:14px;color:#455e6e}footer{margin:16px 0}
+</style>
+<header><b class="PASS">PASS</b><small>DATA QUALITY / SYNTHETIC</small><h1>Encounter release review</h1></header>
+<section><div>Encounters<strong>1,000</strong></div><div>Flagged rows<strong>0</strong></div><div>Findings<strong>0</strong></div><div>Clean rows<strong>100.0%</strong></div></section>
+<article><h2>Flagged records by rule</h2><p>Each failing check counts once per row. A single record can trigger multiple checks.</p>
+<table aria-label="Failed rows per rule"><tr><td>DQ01</td><td>Missing encounter ID</td><td><i style="width:0.0%"></i></td><th>0</th></tr><tr><td>DQ02</td><td>Duplicate encounter ID</td><td><i style="width:0.0%"></i></td><th>0</th></tr><tr><td>DQ03</td><td>Missing patient ID</td><td><i style="width:0.0%"></i></td><th>0</th></tr><tr><td>DQ04</td><td>Unknown patient reference</td><td><i style="width:0.0%"></i></td><th>0</th></tr><tr><td>DQ05</td><td>Missing or invalid admission date</td><td><i style="width:0.0%"></i></td><th>0</th></tr><tr><td>DQ06</td><td>Invalid discharge date</td><td><i style="width:0.0%"></i></td><th>0</th></tr><tr><td>DQ07</td><td>Discharge before admission</td><td><i style="width:0.0%"></i></td><th>0</th></tr><tr><td>DQ08</td><td>Closed visit without discharge</td><td><i style="width:0.0%"></i></td><th>0</th></tr><tr><td>DQ09</td><td>Unknown visit status</td><td><i style="width:0.0%"></i></td><th>0</th></tr><tr><td>DQ10</td><td>Open visit with discharge</td><td><i style="width:0.0%"></i></td><th>0</th></tr></table>
+<p>Release policy · Hold the batch if any rule fails. A clean row passed all ten checks.</p></article>
+<footer><a href="exceptions.csv">View exceptions</a> &nbsp; / &nbsp; <a href="rules.csv">Rule summary</a> &nbsp; / &nbsp; <a href="encounters.csv">Source encounters</a> &nbsp; / &nbsp; <a href="patients.csv">Patient keys</a></footer></html>

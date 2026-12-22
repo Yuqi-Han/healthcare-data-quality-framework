@@ -1,0 +1,11 @@
+rule,description,failed_rows
+DQ04,Unknown patient reference,21
+DQ02,Duplicate encounter ID,2
+DQ01,Missing encounter ID,1
+DQ03,Missing patient ID,1
+DQ05,Missing or invalid admission date,1
+DQ06,Invalid discharge date,1
+DQ07,Discharge before admission,1
+DQ08,Closed visit without discharge,1
+DQ09,Unknown visit status,1
+DQ10,Open visit with discharge,1
