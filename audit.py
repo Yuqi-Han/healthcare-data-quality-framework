@@ -17,6 +17,8 @@ def policy():
 
 
 def approve(cfg):
+    if "scope" not in cfg or not cfg["scope"].get("version", "").strip():
+        raise ValueError("Provide a request and policy version")
     scope = cfg["scope"]
     if scope["approval"] != "approved" or not scope["request"].strip():
         raise ValueError("Scope is not approved")
@@ -89,6 +91,12 @@ def compare(original, target, cfg):
                 f"INSERT INTO {name} VALUES (?,?,?,?,?,?)",
                 [tuple(r[k] for k in FIELDS) for r in data],
             )
+        for field in PROTECTED:
+            expr = {
+                "member_id": "upper(trim(member_id))",
+                "birth_date": "birth_date",
+            }.get(field, f"lower(trim({field}))")
+            db.execute(f"CREATE INDEX lookup_{field} ON reference ({expr})")
         weights = {k: cfg[k].getint("weight") for k in PROTECTED}
         best = {
             r[0]: r[1:] for r in db.execute((ROOT / "sql/vnv.sql").read_text(), weights)
@@ -138,7 +146,7 @@ def batch(cfg, scenario):
     return summary, findings
 
 
-def review():
+def review(decisions=None):
     db = sqlite3.connect(":memory:")
     try:
         db.execute("CREATE TABLE artifacts(artifact_id PRIMARY KEY,run_day,body)")
@@ -153,7 +161,7 @@ def review():
             "INSERT INTO artifacts VALUES (?,?,?)",
             [(f"A{i:02}", "2026-01-12", s) for i, s in enumerate(messages, 1)],
         )
-        with (ROOT / "config/reviews.csv").open(encoding="utf8") as f:
+        with (decisions or ROOT / "config/reviews.csv").open(encoding="utf8") as f:
             for item in csv.DictReader(f):
                 if (
                     item["decision"] not in ("confirmed", "false_positive")
@@ -164,6 +172,10 @@ def review():
                     "INSERT INTO decisions VALUES (?,?)",
                     (item["artifact_id"], item["decision"]),
                 )
-        return db.execute((ROOT / "sql/ai_review.sql").read_text()).fetchall()
+        queue = db.execute((ROOT / "sql/ai_review.sql").read_text()).fetchall()
+        reviewed = {r[0] for r in db.execute("SELECT artifact_id FROM decisions")}
+        if reviewed - {r[0] for r in queue}:
+            raise ValueError("Review references an unknown or unflagged artifact")
+        return queue
     finally:
         db.close()

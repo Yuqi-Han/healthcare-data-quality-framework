@@ -1,4 +1,4 @@
-artifact,day,signal,disposition
-A01,2026-01-12,EMAIL_LIKE,confirmed
-A02,2026-01-12,EMAIL_LIKE,false_positive
-A03,2026-01-12,MEMBER_LIKE,pending
+artifact,day,signal,disposition,next_action
+A01,2026-01-12,EMAIL_LIKE,confirmed,Escalate for follow-up
+A02,2026-01-12,EMAIL_LIKE,false_positive,Retain review rationale
+A03,2026-01-12,MEMBER_LIKE,pending,Inspect context

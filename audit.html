@@ -15,9 +15,16 @@
   <p>{{reason}}</p>
 {{exceptions}}
 </article>
+<article>
+  <div class="row"><h2>Eligibility return · {{handoff}}</h2><a href="controls.csv">Control totals</a></div>
+  <p>Three pipe-delimited parts cover the same 100 members. Totals exclude headers and trailers. Only readable parts appear below.</p>
+  {{totals}}
+  {{next_steps}}
+  <p><a href="spot_check.csv">Sample positions</a> &nbsp; · &nbsp; <a href="follow_up.csv">Follow-up list</a></p>
+</article>
 <details>
   <summary>How the release decision works</summary>
   {{flow}}
-  <p>Any field mismatch or source hit blocks release. Scores prioritize review. The clean encounter fixture must pass independently.</p>
+  <p>Any field mismatch or source hit blocks release. Scores prioritize review. The eligibility return and encounter control must also pass. PASS means ready for manual review.</p>
   {{assets}}
 </details>

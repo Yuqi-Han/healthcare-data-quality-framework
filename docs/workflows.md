@@ -21,15 +21,15 @@ flowchart TD
 
 ## 2 · Comparing the delivered copy
 
-The ranking query checks across keys. If another member's email and ID reappear together, the two matching fields contribute 35 and 45 points. The best candidate is shown, including ties resolved by source key.
+The ranking query checks across keys. If another member's email and ID reappear together, the two matching fields contribute 35 and 45 points. The highest individual score is shown alongside the union of matched fields.
 
 ```mermaid
 flowchart TD
     A[Decoded target] --> B{Complete key set?}
     B -->|No| X[Abort run]
     B -->|Yes| C[Compare with expected output]
-    B -->|Yes| D[Score every reference row]
-    D --> E[Rank by score then source key]
+    B -->|Yes| D[Find source hits by field]
+    D --> E[Take maximum score per target]
     C --> F{Mismatch or match?}
     E --> F
     F -->|No| G[Clear row]
@@ -88,7 +88,7 @@ sequenceDiagram
     participant Check as Validation job
     participant Review as Reviewer
     Feed->>Check: Initial masked copies
-    Check-->>Review: HOLD · four exceptions
+    Check-->>Review: HOLD · four asset exceptions plus return issues
     Feed->>Check: Regenerated copies
     Check-->>Review: PASS · replay
     Feed->>Check: Refresh with cross-row copy

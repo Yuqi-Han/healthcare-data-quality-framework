@@ -87,7 +87,7 @@ def validate(patients, rows):
 
 def write_csv(path, fields, records):
     with path.open("w", newline="", encoding="utf8") as file:
-        writer = csv.writer(file)
+        writer = csv.writer(file, lineterminator="\n")
         writer.writerow(fields)
         writer.writerows(records)
 

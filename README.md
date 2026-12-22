@@ -5,7 +5,9 @@
 ![Database](https://img.shields.io/badge/SQL-SQLite-232443)
 ![Data](https://img.shields.io/badge/Data-Synthetic-137464)
 
-A refreshed test file can pass a row count check and still contain sensitive source values. This demo catches that failure by comparing every masked record with every source candidate, even when their keys differ.
+A refreshed test file can pass a row count check and still contain sensitive source values. This demo catches that failure by looking up protected values across the entire batch, including other files.
+
+**Start with the return review.** Run `python delivery.py examples/refresh` to investigate a file that balances to the cent but still fails. Then try `python delivery.py examples/balanced` to see what a reviewer checks before handoff. [Walk through the case](docs/return-review.md).
 
 [Workflow diagrams](docs/workflows.md) · [Validation SQL](sql/vnv.sql) · [Sample findings](reports/incident/findings.csv) · [Review guide](docs/runbook.md)
 
@@ -18,11 +20,12 @@ flowchart TD
     A[Approved field policy] --> B[Mask six synthetic copies]
     B --> C[Verify retained fields and keys]
     B --> D[Check for source values]
+    G[Reconcile three return files] --> F
     E[Check encounter integrity] --> F{Any findings?}
     C --> F
     D --> F
     F -->|Yes| G[HOLD for investigation]
-    F -->|No| H[PASS]
+    F -->|No| H[PASS • manual review required]
     style B fill:#e8e2ff,color:#332171,stroke:#7563bb
     style G fill:#ffe2d5,color:#712710,stroke:#c45a39
     style H fill:#c8f2df,color:#143b33,stroke:#258473
@@ -53,12 +56,18 @@ On Windows, use `py` if needed. Open **reports/index.html** locally and follow t
 
 The 600 asset rows represent **100 synthetic members in six formats**. These are repeatable scenarios, not live events. Replay and recovery start from a fresh generated reference. No software automatically edits an erroneous patient record. The separate encounter example has 1,000 visits, 30 flagged rows and 31 rule failures. Its clean control is used for the release check.
 
+## File return controls
+
+The separate return check uses the same 100 members in three pipe-delimited parts. These checks are outside the 600-row metric. During the incident, an empty part and a bad trailer leave V&V incomplete. On refresh, a single email crosses parts and scores 35. The six-format CSV case independently scores 80. PASS means the automated checks cleared. The handoff remains open for review.
+
+[Return checks](delivery.py) · [Tests](test_delivery.py) · [Control totals](reports/incident/controls.csv) · [Follow-up actions](reports/incident/follow_up.csv)
+
 ## Control design
 
 1. **Classify and confirm scope.** A versioned INI file describes the six expected fields, their classifications and approved transformations. Unknown columns, unsupported actions or incomplete approval stop the run. Approval is a fixture flag, not a real signature.
 2. **Prepare test data.** Replace four fields and retain the technical record key and plan. The adapters exercise SQLite tables, CSV, nested JSON, XML, fixed-width records and an invented EDI-like member segment. Each batch is serialized, decoded, masked and checked after re-encoding. The adapters are in-memory demonstrations, not external file importers.
 3. **Check the delivery.** Compare the set of record keys and the transformed field values. An unintended change to a plan code fails checkout even when the privacy score is zero.
-4. **Run independent V&V.** SQL compares each output row with every reference row in the same asset. A window function ranks candidates. The top candidate's matched field names appear in the report. A copied pair from a different row is detectable even when record keys remain unchanged.
+4. **Run independent V&V.** Four indexed joins look up source values. The score comes from the strongest single source row. The report lists all fields with a hit, even when different rows contributed them. A copied pair from a different row is detectable even when record keys remain unchanged.
 5. **Review exceptions.** Any protected-field match or unexpected field change blocks release. Empty batches, schema or key defects raise an error. A clean run means only that the specified checks passed. No data is transmitted.
 6. **Monitor AI artifacts separately.** A SQL query screens four generated messages. The sample reviewer file resolves two flags. One remains pending. The queue is independent of test-data release and contains no message bodies.
 
@@ -78,7 +87,7 @@ A score of 60 or higher prioritizes investigation. The refresh case scores 80. A
 - [Python controls](audit.py) · [Format adapters](formats.py) · [Daily review query](sql/ai_review.sql) · [Review fixtures](config/reviews.csv)
 - [Audit tests](test_audit.py) · [Quality tests](test_quality.py) · [CI workflow](.github/workflows/quality.yml)
 - CI runs the full scenario set and checks a clean recovery using strict mode. The default command allows expected HOLD scenarios. Strict mode returns 1 on any selected HOLD. Invalid configuration or data raises an error. Do not use outputs from a previous run if a run aborts.
-- This demonstration uses known fields, simple transformations and small controlled datasets. The SQL cross join scales quadratically. Independent full-field matching complements an expected-output comparison that shares the masking function. Neither proves de-identification. The text patterns are deliberately narrow. No live databases, PDF/TIFF processing, production EDI parsing, cloud transfers or regulatory certifications are represented.
+- This demonstration uses known fields, simple transformations and small controlled datasets. Frequent names and dates can still generate large joins. Independent full-field matching complements an expected-output comparison that shares the masking function. Neither proves de-identification. The text patterns are deliberately narrow. No live databases, PDF/TIFF processing, production EDI parsing, cloud transfers or regulatory certifications are represented.
 - All data, scores and example policies are fictional. Do not use this demonstration with real personal data.
 
 ## Publishing the dashboard

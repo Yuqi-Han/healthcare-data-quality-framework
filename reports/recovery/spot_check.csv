@@ -1,0 +1,10 @@
+file,detail_number,record_key
+east.psv,1,R0001
+east.psv,21,R0021
+east.psv,40,R0040
+west.psv,1,R0041
+west.psv,21,R0061
+west.psv,40,R0080
+central.psv,1,R0081
+central.psv,11,R0091
+central.psv,20,R0100

@@ -1,4 +1,6 @@
 import argparse
+from dataclasses import astuple
+from delivery import checkout, fixture
 from dashboard import audit_page
 from pathlib import Path
 from audit import policy, approve, batch, review, FIELDS
@@ -21,7 +23,14 @@ def run(stage):
     patients, visits = sample(clean=True)
     quality = validate(patients, visits)
     queue = review()
-    status = "HOLD" if quality or issues else "PASS"
+    delivery = checkout(fixture(stage, cfg), cfg)
+    status = "HOLD" if quality or issues or delivery.findings else "PASS"
+    handoff = "BLOCKED" if status == "HOLD" else delivery.handoff()
+    actions = {
+        "pending": "Inspect context",
+        "confirmed": "Escalate for follow-up",
+        "false_positive": "Retain review rationale",
+    }
     out = ROOT / "reports" / stage
     out.mkdir(exist_ok=True, parents=True)
     export(
@@ -37,12 +46,27 @@ def run(stage):
         "asset record_key priority score matched_fields changed_fields",
         issues,
     )
-    export(out, "ai_queue", "artifact day signal disposition", queue)
+    export(
+        out,
+        "ai_queue",
+        "artifact day signal disposition next_action",
+        [(*item, actions[item[-1]]) for item in queue],
+    )
+    export(
+        out,
+        "controls",
+        "file expected_rows actual_rows trailer_rows actual_cents trailer_cents",
+        delivery.totals,
+    )
+    export(
+        out, "follow_up", "file problem next_action", map(astuple, delivery.findings)
+    )
+    export(out, "spot_check", "file detail_number record_key", delivery.samples)
     export(out, "encounter_findings", "row_id encounter_id rule issue", quality)
     export(
         out,
         "decision",
-        "request policy_version approval stage asset_rows audit_findings encounter_findings release",
+        "request policy_version approval stage asset_rows audit_findings encounter_findings release delivery_findings handoff",
         [
             (
                 cfg["scope"]["request"],
@@ -53,12 +77,14 @@ def run(stage):
                 len(issues),
                 len(quality),
                 status,
+                len(delivery.findings),
+                handoff,
             )
         ],
     )
-    audit_page(out, status, stats, issues, queue)
+    audit_page(out, status, stats, issues, queue, delivery, handoff)
     print(
-        f"{stage:10} {status:4} | {len(issues)} asset exceptions | {len(quality)} encounter failures"
+        f"{stage:10} {status:4} | {len(issues)} asset exceptions | {len(quality)} encounter failures | {len(delivery.findings)} delivery findings | {handoff}"
     )
     return status
 

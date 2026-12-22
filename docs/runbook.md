@@ -24,5 +24,6 @@ Read ai_queue.csv. A01 is confirmed in this fictional screening exercise. A02 is
 ## 5 · Evidence and handover
 Report ticket, version, assets checked, exception counts, affected field names, owner action and next run. The audit findings retain technical fixture keys only. The separate encounter folder contains synthetic example inputs. Reports are overwritten by stage. Copy a completed run to a separate dated folder if a historical snapshot is needed. No notification or delivery is sent automatically.
 
-## Suggested follow-up
-Add a test where the same identifier appears in two source records, then test how the demo handles changed input ordering. Additive weights can hide secondary candidates in the top-match explanation. Assess whether reviewers need a separate candidate count. For any scale-up, replace the cross join with a benchmarked candidate lookup.
+## 6 · Return review
+
+[Check the three files and simulate a receipt](return-review.md).

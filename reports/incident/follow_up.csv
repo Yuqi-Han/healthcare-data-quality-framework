@@ -1,0 +1,4 @@
+file,problem,next_action
+west.psv,Empty file,Request a complete replacement.
+central.psv,Control totals differ,Reconcile detail count and cents before rebuilding the trailer.
+Batch,V&V incomplete,Restore all parts and rerun the full comparison.

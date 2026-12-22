@@ -1,0 +1,4 @@
+file,expected_rows,actual_rows,trailer_rows,actual_cents,trailer_cents
+east.psv,40,40,40,403000,403000
+west.psv,40,40,40,403000,403000
+central.psv,20,20,20,201500,201500

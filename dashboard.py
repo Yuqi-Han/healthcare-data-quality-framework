@@ -140,7 +140,7 @@ def write_page(out, status, metrics, content, query, logic, links):
     (out / "dashboard.html").write_text(page, encoding="utf8")
 
 
-def audit_page(out, status, stats, issues, queue):
+def audit_page(out, status, stats, issues, queue, delivery, handoff):
     total = sum(row[1] for row in stats)
     metrics = [
         ("Asset rows", total),
@@ -172,6 +172,19 @@ def audit_page(out, status, stats, issues, queue):
         )
     content = layout(
         "audit.html",
+        handoff=handoff.replace("_", " ").title(),
+        totals=table(
+            ["Part", "Expected rows", "Read", "Trailer rows", "Read ¢", "Trailer ¢"],
+            delivery.totals,
+        ),
+        next_steps=(
+            table(
+                ["Part", "Issue", "Next action"],
+                [(f.file, f.problem, f.action) for f in delivery.findings],
+            )
+            if delivery.findings
+            else "<p>Review the first, middle and last detail in each file. Record your decision before requesting a receipt.</p>"
+        ),
         bars=chart([(r[0], r[2]) for r in stats]),
         queue=table(
             ["Artifact", "Signal", "Review"], [(a, s, d) for a, day, s, d in queue]
@@ -192,9 +205,10 @@ def audit_page(out, status, stats, issues, queue):
         metrics,
         content,
         "vnv.sql",
-        "Each target row is compared with every reference row. The highest scoring match is shown.",
+        "Indexed field lookups find matching source rows. The score uses the strongest single candidate. The field list includes all candidates.",
         [
             ("findings", "Findings"),
+            ("follow_up", "Return issues"),
             ("inventory", "Field policy"),
             ("decision", "Decision"),
             ("encounter_findings", "Encounter findings"),

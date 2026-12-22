@@ -1,2 +1,2 @@
-request,policy_version,approval,stage,asset_rows,audit_findings,encounter_findings,release
-DEMO-042,2.0,approved,refresh,600,1,0,HOLD
+request,policy_version,approval,stage,asset_rows,audit_findings,encounter_findings,release,delivery_findings,handoff
+DEMO-042,2.0,approved,refresh,600,1,0,HOLD,1,BLOCKED

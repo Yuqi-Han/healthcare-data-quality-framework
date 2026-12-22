@@ -446,37 +446,52 @@ footer {
   <p>Scores rank source matches. A changed plan can block release with a score of zero.</p>
 <div id="results"><div class="scroll"><table><thead><tr><th scope="col">Format</th><th scope="col">Record</th><th scope="col">Reason</th><th scope="col">Score</th><th scope="col">Source matches</th><th scope="col">Unexpected changes</th></tr></thead><tbody><tr><td>SQLite</td><td>R0001</td><td>RESIDUAL</td><td>15</td><td>surname</td><td>surname</td></tr><tr><td>JSON</td><td>R0003</td><td>RESIDUAL</td><td>35</td><td>email</td><td>email</td></tr><tr><td>Fixed</td><td>R0005</td><td>CHECKOUT</td><td>0</td><td>—</td><td>plan</td></tr><tr><td>EDI-like</td><td>R0008</td><td>RESIDUAL</td><td>5</td><td>birth_date</td><td>birth_date</td></tr></tbody></table></div></div>
 </article>
+<article>
+  <div class="row"><h2>Eligibility return · Blocked</h2><a href="controls.csv">Control totals</a></div>
+  <p>Three pipe-delimited parts cover the same 100 members. Totals exclude headers and trailers. Only readable parts appear below.</p>
+  <div class="scroll"><table><thead><tr><th scope="col">Part</th><th scope="col">Expected rows</th><th scope="col">Read</th><th scope="col">Trailer rows</th><th scope="col">Read ¢</th><th scope="col">Trailer ¢</th></tr></thead><tbody><tr><td>east.psv</td><td>40</td><td>40</td><td>40</td><td>403000</td><td>403000</td></tr><tr><td>central.psv</td><td>20</td><td>20</td><td>20</td><td>201500</td><td>0</td></tr></tbody></table></div>
+  <div class="scroll"><table><thead><tr><th scope="col">Part</th><th scope="col">Issue</th><th scope="col">Next action</th></tr></thead><tbody><tr><td>west.psv</td><td>Empty file</td><td>Request a complete replacement.</td></tr><tr><td>central.psv</td><td>Control totals differ</td><td>Reconcile detail count and cents before rebuilding the trailer.</td></tr><tr><td>Batch</td><td>V&amp;V incomplete</td><td>Restore all parts and rerun the full comparison.</td></tr></tbody></table></div>
+  <p><a href="spot_check.csv">Sample positions</a> &nbsp; · &nbsp; <a href="follow_up.csv">Follow-up list</a></p>
+</article>
 <details>
   <summary>How the release decision works</summary>
   <div class="flow"><div class="step"><small>01</small><strong>Approve scope</strong></div><div class="step"><small>02</small><strong>Mask records</strong></div><div class="step"><small>03</small><strong>Compare fields</strong></div><div class="step"><small>04</small><strong>HOLD</strong></div></div>
-  <p>Any field mismatch or source hit blocks release. Scores prioritize review. The clean encounter fixture must pass independently.</p>
+  <p>Any field mismatch or source hit blocks release. Scores prioritize review. The eligibility return and encounter control must also pass. PASS means ready for manual review.</p>
   <div class="scroll"><table><thead><tr><th scope="col">Format</th><th scope="col">Rows</th><th scope="col">Flagged</th><th scope="col">Decision</th></tr></thead><tbody><tr><td>SQLite</td><td>100</td><td>1</td><td><span class="tag HOLD">HOLD</span></td></tr><tr><td>CSV</td><td>100</td><td>0</td><td><span class="tag PASS">PASS</span></td></tr><tr><td>JSON</td><td>100</td><td>1</td><td><span class="tag HOLD">HOLD</span></td></tr><tr><td>XML</td><td>100</td><td>0</td><td><span class="tag PASS">PASS</span></td></tr><tr><td>Fixed</td><td>100</td><td>1</td><td><span class="tag HOLD">HOLD</span></td></tr><tr><td>EDI-like</td><td>100</td><td>1</td><td><span class="tag HOLD">HOLD</span></td></tr></tbody></table></div>
 </details>
 
   <details>
     <summary>Inspect the SQL · vnv.sql</summary>
-    <p>Each target row is compared with every reference row. The highest scoring match is shown.</p>
-    <pre><code><span class="kw">WITH</span> pairs <span class="kw">AS</span> (
-  <span class="kw">SELECT</span> t.record_id <span class="kw">AS</span> target_id, s.record_id <span class="kw">AS</span> source_id,
-         <span class="fn">upper</span>(<span class="fn">trim</span>(t.member_id)) = <span class="fn">upper</span>(<span class="fn">trim</span>(s.member_id)) <span class="kw">AS</span> id_hit,
-         <span class="fn">lower</span>(<span class="fn">trim</span>(t.email)) = <span class="fn">lower</span>(<span class="fn">trim</span>(s.email)) <span class="kw">AS</span> email_hit,
-         <span class="fn">lower</span>(<span class="fn">trim</span>(t.surname)) = <span class="fn">lower</span>(<span class="fn">trim</span>(s.surname)) <span class="kw">AS</span> name_hit,
-         t.birth_date = s.birth_date <span class="kw">AS</span> dob_hit
-  <span class="kw">FROM</span> target t <span class="kw">CROSS</span> <span class="kw">JOIN</span> reference s
-), scores <span class="kw">AS</span> (
-  <span class="kw">SELECT</span> *, id_hit * <span class="param">:member_id</span> + email_hit * <span class="param">:email</span> +
-            name_hit * <span class="param">:surname</span> + dob_hit * <span class="param">:birth_date</span> <span class="kw">AS</span> score
-  <span class="kw">FROM</span> pairs
-), ranked <span class="kw">AS</span> (
-  <span class="kw">SELECT</span> *, <span class="fn">ROW_NUMBER</span>() <span class="kw">OVER</span>
-    (<span class="kw">PARTITION</span> <span class="kw">BY</span> target_id <span class="kw">ORDER</span> <span class="kw">BY</span> score <span class="kw">DESC</span>, source_id) <span class="kw">AS</span> rn
-  <span class="kw">FROM</span> scores
+    <p>Indexed field lookups find matching source rows. The score uses the strongest single candidate. The field list includes all candidates.</p>
+    <pre><code>-- Match each protected field independently. Keep scores local to a single source.
+<span class="kw">WITH</span> hits <span class="kw">AS</span> (
+  <span class="kw">SELECT</span> t.record_id <span class="kw">AS</span> target_id, s.record_id <span class="kw">AS</span> source_id, 'member_id' <span class="kw">AS</span> field
+  <span class="kw">FROM</span> target t <span class="kw">JOIN</span> reference s <span class="kw">ON</span> <span class="fn">upper</span>(<span class="fn">trim</span>(t.member_id)) = <span class="fn">upper</span>(<span class="fn">trim</span>(s.member_id))
+  UNION ALL
+  <span class="kw">SELECT</span> t.record_id, s.record_id, 'email'
+  <span class="kw">FROM</span> target t <span class="kw">JOIN</span> reference s <span class="kw">ON</span> <span class="fn">lower</span>(<span class="fn">trim</span>(t.email)) = <span class="fn">lower</span>(<span class="fn">trim</span>(s.email))
+  UNION ALL
+  <span class="kw">SELECT</span> t.record_id, s.record_id, 'surname'
+  <span class="kw">FROM</span> target t <span class="kw">JOIN</span> reference s <span class="kw">ON</span> <span class="fn">lower</span>(<span class="fn">trim</span>(t.surname)) = <span class="fn">lower</span>(<span class="fn">trim</span>(s.surname))
+  UNION ALL
+  <span class="kw">SELECT</span> t.record_id, s.record_id, 'birth_date'
+  <span class="kw">FROM</span> target t <span class="kw">JOIN</span> reference s <span class="kw">ON</span> t.birth_date = s.birth_date
+), candidates <span class="kw">AS</span> (
+  <span class="kw">SELECT</span> target_id, source_id,
+         max(field = 'member_id') <span class="kw">AS</span> id_hit,
+         max(field = 'email') <span class="kw">AS</span> email_hit,
+         max(field = 'surname') <span class="kw">AS</span> name_hit,
+         max(field = 'birth_date') <span class="kw">AS</span> dob_hit
+  <span class="kw">FROM</span> hits GROUP <span class="kw">BY</span> target_id, source_id
 )
-<span class="kw">SELECT</span> target_id, score, id_hit, email_hit, name_hit, dob_hit
-<span class="kw">FROM</span> ranked <span class="kw">WHERE</span> rn = <span class="num">1</span> <span class="kw">AND</span> score &gt; <span class="num">0</span> <span class="kw">ORDER</span> <span class="kw">BY</span> target_id;
+<span class="kw">SELECT</span> target_id,
+       max(id_hit * <span class="param">:member_id</span> + email_hit * <span class="param">:email</span> +
+           name_hit * <span class="param">:surname</span> + dob_hit * <span class="param">:birth_date</span>) <span class="kw">AS</span> best_score,
+       max(id_hit), max(email_hit), max(name_hit), max(dob_hit)
+<span class="kw">FROM</span> candidates GROUP <span class="kw">BY</span> target_id <span class="kw">ORDER</span> <span class="kw">BY</span> target_id;
 </code></pre>
   </details>
-  <footer><span>Local demonstration · Synthetic records only</span><a href="findings.csv" download>Findings ↓</a><a href="inventory.csv" download>Field policy ↓</a><a href="decision.csv" download>Decision ↓</a><a href="encounter_findings.csv" download>Encounter findings ↓</a></footer>
+  <footer><span>Local demonstration · Synthetic records only</span><a href="findings.csv" download>Findings ↓</a><a href="follow_up.csv" download>Return issues ↓</a><a href="inventory.csv" download>Field policy ↓</a><a href="decision.csv" download>Decision ↓</a><a href="encounter_findings.csv" download>Encounter findings ↓</a></footer>
 </main>
 <script>
 const root = document.documentElement;
