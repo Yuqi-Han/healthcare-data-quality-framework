@@ -1,16 +1,490 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Encounter quality | Synthetic data</title>
-<style>
-*{box-sizing:border-box}body{margin:4vh auto;padding:0 4%;max-width:1060px;background:#f2f6f7;color:#18334b;font:16px/1.4 system-ui}
-header{background:#102f44;color:white;padding:24px 5%;border-radius:16px}small{letter-spacing:2px;color:#91dfd7}h1{margin:12px 0 0;font-size:clamp(22px,4vw,36px)}
-b{float:right;padding:5px 12px;border-radius:6px;background:#fde5b4;color:#894012}b.PASS{background:#adf1db;color:#135a54}
-section{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:12px;margin:18px 0}div,article{padding:18px;background:white;border-radius:12px}
-strong{display:block;font-size:28px}h2{margin:0;font-size:20px}table{width:100%;border-collapse:collapse;font-size:14px}
-td,th{padding:8px 4px;border-bottom:1px solid #e3ebef}td:first-child{color:#526b7c;font:13px monospace}td:nth-child(3){width:36%}th{text-align:right}i{display:block;background:#087e80;height:10px;border-radius:4px}a{color:#086a75}p,footer{font-size:14px;color:#455e6e}footer{margin:16px 0}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Encounter exceptions · Healthcare data quality</title>
+  <style>:root {
+  --paper: #f6f4ef;
+  --card: #fffefa;
+  --ink: #202541;
+  --muted: #575e73;
+  --line: #e0ded9;
+  --violet: #5c48bc;
+  --tint: #ebe7ff;
+  --warn: #aa3f24;
+  --peach: #ffe4d7;
+  --green: #006659;
+  --mint: #cdf3df;
+  --rail: #edeae4;
+  --shadow: 0 5px 20px #25204804;
+}
+:root.dark {
+  color-scheme: dark;
+  --paper: #111526;
+  --card: #1b2137;
+  --ink: #f5f5ff;
+  --muted: #bdc3d9;
+  --line: #343c58;
+  --violet: #bfb1ff;
+  --tint: #342c60;
+  --warn: #ffb598;
+  --peach: #4d2b27;
+  --green: #7ce5c6;
+  --mint: #123d3a;
+  --rail: #333853;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font:
+    15px/1.5 "Segoe UI",
+    system-ui,
+    sans-serif;
+}
+main {
+  width: min(1140px, 92%);
+  margin: auto;
+  padding: 22px 0 48px;
+}
+header,
+nav,
+footer,
+.row,
+.tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.brand {
+  font-weight: 750;
+  letter-spacing: -0.4px;
+  font-size: 18px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.logo {
+  background: #5844bc;
+  color: white;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+}
+small,
+.tag,
+.index {
+  font:
+    600 12px/1.5 ui-monospace,
+    Consolas,
+    monospace;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+small,
+p,
+footer,
+.index {
+  color: var(--muted);
+}
+a,
+summary {
+  color: var(--violet);
+  font-weight: 600;
+  text-underline-offset: 4px;
+}
+button,
+select {
+  color: var(--ink);
+  background: var(--card);
+  border: 1px solid var(--line);
+  padding: 7px 12px;
+  border-radius: 9px;
+  font: inherit;
+}
+button,
+summary,
+select {
+  cursor: pointer;
+}
+nav {
+  margin: 20px 0;
+  gap: 5px;
+  border-bottom: 1px solid var(--line);
+  justify-content: flex-start;
+}
+nav a {
+  padding: 10px 13px;
+  text-decoration: none;
+  color: var(--muted);
+  border-bottom: 3px solid transparent;
+  font-size: 14px;
+}
+nav a:hover,
+nav a[aria-current] {
+  color: var(--violet);
+  border-color: var(--violet);
+}
+nav a:nth-child(5) {
+  margin-left: auto;
+}
+.hero {
+  background: #232443;
+  color: #fff;
+  position: relative;
+  overflow: hidden;
+  border-radius: 20px;
+  padding: 28px 32px;
+  isolation: isolate;
+}
+.hero small {
+  color: #c5beff;
+}
+.hero p {
+  color: #dedff7;
+  max-width: 70ch;
+  margin: 10px 0 0;
+}
+h1 {
+  font:
+    500 clamp(28px, 4vw, 44px)/1.15 Georgia,
+    serif;
+  letter-spacing: -1px;
+  margin: 10px 0;
+}
+h2 {
+  font-size: 19px;
+  letter-spacing: -0.4px;
+  margin: 0;
+}
+.tag {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 6px;
+  letter-spacing: 0.6px;
+  background: var(--tint);
+  color: var(--violet);
+}
+.HOLD,
+.confirmed {
+  color: var(--warn);
+  background: var(--peach);
+}
+.PASS,
+.false_positive {
+  color: var(--green);
+  background: var(--mint);
+}
+.hero .tag {
+  margin-left: 10px;
+  vertical-align: middle;
+  background: #ffb89c;
+  color: #542213;
+}
+.hero .PASS {
+  background: #97eace;
+  color: #123a38;
+}
+.wave {
+  position: absolute;
+  z-index: -1;
+  right: 0;
+  bottom: 0;
+  height: 100%;
+  opacity: 0.86;
+}
+.metrics,
+.grid {
+  display: grid;
+  gap: 16px;
+  margin: 16px 0;
+  grid-template-columns: repeat(4, 1fr);
+}
+.grid {
+  grid-template-columns: 1.25fr 1fr;
+  align-items: stretch;
+}
+article,
+.metric,
+details {
+  background: var(--card);
+  padding: 20px 22px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  min-width: 0;
+  box-shadow: var(--shadow);
+}
+.metric {
+  padding: 16px 20px;
+}
+.metric strong {
+  display: block;
+  font-size: 32px;
+  letter-spacing: -1px;
+  font-weight: 650;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+}
+.metric:nth-child(2) strong {
+  color: var(--violet);
+}
+.metric:nth-child(3) strong {
+  color: var(--warn);
+}
+.metric:last-child strong {
+  color: var(--green);
+}
+p {
+  margin: 6px 0 14px;
+}
+.scroll {
+  overflow: auto;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+td,
+th {
+  padding: 10px 10px 10px 0;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+th {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+td:last-child {
+  padding-right: 0;
+}
+tbody tr:hover {
+  background: var(--paper);
+}
+td:first-child {
+  font-weight: 600;
+}
+.chart {
+  display: grid;
+  grid-template-columns: max-content 1fr min-content;
+  gap: 10px 14px;
+  align-items: center;
+  font-size: 14px;
+  margin-top: 14px;
+}
+.track {
+  background: var(--rail);
+  border-radius: 5px;
+  height: 10px;
+  overflow: hidden;
+}
+.fill {
+  height: 100%;
+  background: var(--violet);
+  border-radius: 5px;
+}
+.fill.fail {
+  background: #ef805b;
+}
+.flow {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 22px;
+  margin: 18px 0;
+}
+.step {
+  position: relative;
+  padding: 12px;
+  background: var(--paper);
+  border-radius: 10px;
+}
+.step:not(:last-child):after {
+  content: "→";
+  position: absolute;
+  left: calc(100% + 4px);
+  top: 32%;
+  color: var(--violet);
+}
+.step strong {
+  display: block;
+  margin-top: 5px;
+}
+details {
+  margin-top: 16px;
+}
+summary {
+  font-size: 16px;
+}
+pre {
+  background: #191c35;
+  color: #eceffe;
+  padding: 18px;
+  border-radius: 12px;
+  overflow: auto;
+  font:
+    14px/1.65 Consolas,
+    monospace;
+  tab-size: 4;
+}
+.kw {
+  color: #c1abff;
+  font-weight: bold;
+}
+.fn {
+  color: #79e0c3;
+}
+.num {
+  color: #ffb492;
+}
+.param {
+  color: #87caff;
+}
+footer {
+  margin-top: 20px;
+  font-size: 13px;
+}
+@media (max-width: 960px) {
+  .wave {
+    opacity: 0.18;
+  }
+  .grid {
+    grid-template-columns: 1fr;
+  }
+  nav a:nth-child(5) {
+    margin-left: 0;
+  }
+}
+@media (max-width: 680px) {
+  main {
+    width: 94%;
+    padding-top: 14px;
+  }
+  .metrics,
+  .flow {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 9px;
+  }
+  .step:not(:last-child):after {
+    display: none;
+  }
+  .hero,
+  article,
+  details {
+    padding: 16px;
+  }
+  .metric {
+    padding: 12px;
+  }
+  .metric small {
+    font-size: 10px;
+  }
+  .metric strong {
+    font-size: 26px;
+  }
+  nav a {
+    padding: 6px;
+    font-size: 13px;
+  }
+  .tools small {
+    display: none;
+  }
+  .chart {
+    font-size: 13px;
+    grid-template-columns: minmax(85px, 1fr) 1fr min-content;
+  }
+  .row {
+    gap: 6px;
+  }
+  header .brand {
+    font-size: 16px;
+  }
+  footer {
+    justify-content: flex-start;
+  }
+}
 </style>
-<header><b class="HOLD">HOLD</b><small>DATA QUALITY / SYNTHETIC</small><h1>Encounter release review</h1></header>
-<section><div>Encounters<strong>1,000</strong></div><div>Flagged rows<strong>30</strong></div><div>Findings<strong>31</strong></div><div>Clean rows<strong>97.0%</strong></div></section>
-<article><h2>Flagged records by rule</h2><p>Each failing check counts once per row. A single record can trigger multiple checks.</p>
-<table aria-label="Failed rows per rule"><tr><td>DQ04</td><td>Unknown patient reference</td><td><i style="width:100.0%"></i></td><th>21</th></tr><tr><td>DQ02</td><td>Duplicate encounter ID</td><td><i style="width:9.523809523809524%"></i></td><th>2</th></tr><tr><td>DQ01</td><td>Missing encounter ID</td><td><i style="width:4.761904761904762%"></i></td><th>1</th></tr><tr><td>DQ03</td><td>Missing patient ID</td><td><i style="width:4.761904761904762%"></i></td><th>1</th></tr><tr><td>DQ05</td><td>Missing or invalid admission date</td><td><i style="width:4.761904761904762%"></i></td><th>1</th></tr><tr><td>DQ06</td><td>Invalid discharge date</td><td><i style="width:4.761904761904762%"></i></td><th>1</th></tr><tr><td>DQ07</td><td>Discharge before admission</td><td><i style="width:4.761904761904762%"></i></td><th>1</th></tr><tr><td>DQ08</td><td>Closed visit without discharge</td><td><i style="width:4.761904761904762%"></i></td><th>1</th></tr><tr><td>DQ09</td><td>Unknown visit status</td><td><i style="width:4.761904761904762%"></i></td><th>1</th></tr><tr><td>DQ10</td><td>Open visit with discharge</td><td><i style="width:4.761904761904762%"></i></td><th>1</th></tr></table>
-<p>Release policy · Hold the batch if any rule fails. A clean row passed all ten checks.</p></article>
-<footer><a href="exceptions.csv">View exceptions</a> &nbsp; / &nbsp; <a href="rules.csv">Rule summary</a> &nbsp; / &nbsp; <a href="encounters.csv">Source encounters</a> &nbsp; / &nbsp; <a href="patients.csv">Patient keys</a></footer></html>
+</head>
+<body>
+<main>
+  <header>
+    <div class="brand"><span class="logo"><svg width="25" height="22" viewBox="0 0 25 22" aria-hidden="true"><path d="M1 12H6L9 3L14 20L17 9L20 12H24" stroke="currentColor" stroke-linejoin="round" fill="none" stroke-width="2.4"/></svg></span>Healthcare data quality</div>
+    <div class="tools"><small>Yuqi Han &nbsp; / &nbsp; Synthetic data</small><button id="theme">Dark mode</button></div>
+  </header>
+  <nav aria-label="Scenarios"><a href="../incident/dashboard.html" >01 Incident</a><a href="../replay/dashboard.html" >02 Replay</a><a href="../refresh/dashboard.html" >03 Refresh</a><a href="../recovery/dashboard.html" >04 Recovery</a><a href="../demo/dashboard.html" aria-current="page">Encounter audit</a><a href="../clean/dashboard.html" >Clean control</a></nav>
+  <section class="hero">
+    <svg class="wave" viewBox="0 0 350 190" aria-hidden="true"><path d="M 5 215 C 115 212 145 -50 355 38" stroke="#9e91ee" stroke-width="1.6" fill="none"/><path d="M 5 211 C 115 203 145 -44 355 44" stroke="#9e91ee" stroke-width="1.6" fill="none"/><path d="M 5 207 C 115 194 145 -38 355 50" stroke="#9e91ee" stroke-width="1.6" fill="none"/><path d="M 5 203 C 115 185 145 -32 355 56" stroke="#9e91ee" stroke-width="1.6" fill="none"/><path d="M 5 199 C 115 176 145 -26 355 62" stroke="#9e91ee" stroke-width="1.6" fill="none"/><path d="M 5 195 C 115 167 145 -20 355 68" stroke="#9e91ee" stroke-width="1.6" fill="none"/><path d="M 5 191 C 115 158 145 -14 355 74" stroke="#9e91ee" stroke-width="1.6" fill="none"/><path d="M 5 187 C 115 149 145 -8 355 80" stroke="#9e91ee" stroke-width="1.6" fill="none"/><path d="M 5 183 C 115 140 145 -2 355 86" stroke="#9e91ee" stroke-width="1.6" fill="none"/><path d="M 5 179 C 115 131 145 4 355 92" stroke="#9e91ee" stroke-width="1.6" fill="none"/><path d="M 5 175 C 115 122 145 10 355 98" stroke="#ffad83" stroke-width="1.6" fill="none"/><path d="M 5 171 C 115 113 145 16 355 104" stroke="#ffad83" stroke-width="1.6" fill="none"/><path d="M 5 167 C 115 104 145 22 355 110" stroke="#ffad83" stroke-width="1.6" fill="none"/><path d="M 5 163 C 115 95 145 28 355 116" stroke="#77d8be" stroke-width="1.6" fill="none"/><path d="M 5 159 C 115 86 145 34 355 122" stroke="#77d8be" stroke-width="1.6" fill="none"/><path d="M 5 155 C 115 77 145 40 355 128" stroke="#77d8be" stroke-width="1.6" fill="none"/><path d="M 5 151 C 115 68 145 46 355 134" stroke="#77d8be" stroke-width="1.6" fill="none"/><path d="M 5 147 C 115 59 145 52 355 140" stroke="#77d8be" stroke-width="1.6" fill="none"/><path d="M 5 143 C 115 50 145 58 355 146" stroke="#77d8be" stroke-width="1.6" fill="none"/><path d="M 5 139 C 115 41 145 64 355 152" stroke="#77d8be" stroke-width="1.6" fill="none"/><path d="M 5 135 C 115 32 145 70 355 158" stroke="#77d8be" stroke-width="1.6" fill="none"/><path d="M 5 131 C 115 23 145 76 355 164" stroke="#77d8be" stroke-width="1.6" fill="none"/></svg>
+    <small>Encounter integrity</small> <span class="tag HOLD">HOLD</span>
+    <h1>Encounter exceptions</h1>
+    <p>One unmapped patient key accounts for 21 findings. Check the registry extract before changing any links.</p>
+  </section>
+  <div class="metrics"><div class="metric"><small>Visits</small><strong>1,000</strong></div><div class="metric"><small>Flagged rows</small><strong>30</strong></div><div class="metric"><small>Findings</small><strong>31</strong></div><div class="metric"><small>Clean rows</small><strong>97.0%</strong></div></div>
+  <article>
+  <div class="row"><h2>Findings by rule</h2><a href="rules.csv">Export CSV</a></div>
+  <p>A record can fail more than one rule. Bars are scaled to the largest count.</p>
+  <div class="chart"><span>DQ04 · Unknown patient reference</span><div class="track"><div class="fill fail" style="width:100.00%"></div></div><strong>21</strong><span>DQ02 · Duplicate encounter ID</span><div class="track"><div class="fill " style="width:9.52%"></div></div><strong>2</strong><span>DQ01 · Missing encounter ID</span><div class="track"><div class="fill " style="width:4.76%"></div></div><strong>1</strong><span>DQ03 · Missing patient ID</span><div class="track"><div class="fill " style="width:4.76%"></div></div><strong>1</strong><span>DQ05 · Missing or invalid admission date</span><div class="track"><div class="fill " style="width:4.76%"></div></div><strong>1</strong><span>DQ06 · Invalid discharge date</span><div class="track"><div class="fill " style="width:4.76%"></div></div><strong>1</strong><span>DQ07 · Discharge before admission</span><div class="track"><div class="fill " style="width:4.76%"></div></div><strong>1</strong><span>DQ08 · Closed visit without discharge</span><div class="track"><div class="fill " style="width:4.76%"></div></div><strong>1</strong><span>DQ09 · Unknown visit status</span><div class="track"><div class="fill " style="width:4.76%"></div></div><strong>1</strong><span>DQ10 · Open visit with discharge</span><div class="track"><div class="fill " style="width:4.76%"></div></div><strong>1</strong></div>
+</article>
+<details open>
+  <summary>How rows are counted</summary>
+  <div class="flow"><div class="step"><small>01</small><strong>Load visits</strong></div><div class="step"><small>02</small><strong>Run ten checks</strong></div><div class="step"><small>03</small><strong>Count distinct rows</strong></div><div class="step"><small>04</small><strong>HOLD</strong></div></div>
+  <p>Clean row rate = 1 − distinct flagged row IDs / input rows. Both rows in a duplicate pair are flagged.</p>
+</details>
+
+  <details>
+    <summary>Inspect the SQL · checks.sql</summary>
+    <p>A window count detects duplicates. A left join retains visits with an unknown patient key.</p>
+    <pre><code>-- One row per source record. Missing IDs are <span class="kw">not</span> treated <span class="kw">as</span> duplicates.
+<span class="kw">WITH</span> ranked <span class="kw">AS</span> (
+    <span class="kw">SELECT</span> e.*, <span class="fn">COUNT</span>(*) <span class="kw">OVER</span> (<span class="kw">PARTITION</span> <span class="kw">BY</span> encounter_id) <span class="kw">AS</span> copies
+    <span class="kw">FROM</span> encounters e
+)
+<span class="kw">SELECT</span> r.row_id, r.encounter_id,
+       r.encounter_id <span class="kw">IS</span> <span class="kw">NULL</span> <span class="kw">AS</span> DQ01,
+       r.encounter_id <span class="kw">IS</span> <span class="kw">NOT</span> <span class="kw">NULL</span> <span class="kw">AND</span> copies &gt; <span class="num">1</span> <span class="kw">AS</span> DQ02,
+       r.patient_id <span class="kw">IS</span> <span class="kw">NULL</span> <span class="kw">AS</span> DQ03,
+       r.patient_id <span class="kw">IS</span> <span class="kw">NOT</span> <span class="kw">NULL</span> <span class="kw">AND</span> p.patient_id <span class="kw">IS</span> <span class="kw">NULL</span> <span class="kw">AS</span> DQ04,
+       <span class="fn">valid_date</span>(admitted) = <span class="num">0</span> <span class="kw">AS</span> DQ05,
+       discharged <span class="kw">IS</span> <span class="kw">NOT</span> <span class="kw">NULL</span> <span class="kw">AND</span> <span class="fn">valid_date</span>(discharged) = <span class="num">0</span> <span class="kw">AS</span> DQ06,
+       <span class="fn">valid_date</span>(admitted) <span class="kw">AND</span> <span class="fn">valid_date</span>(discharged)
+           <span class="kw">AND</span> discharged &lt; admitted <span class="kw">AS</span> DQ07,
+       status <span class="kw">IS</span> 'closed' <span class="kw">AND</span> discharged <span class="kw">IS</span> <span class="kw">NULL</span> <span class="kw">AS</span> DQ08,
+       status <span class="kw">IS</span> <span class="kw">NULL</span> <span class="kw">OR</span> status <span class="kw">NOT</span> IN ('open','closed') <span class="kw">AS</span> DQ09,
+       status <span class="kw">IS</span> 'open' <span class="kw">AND</span> discharged <span class="kw">IS</span> <span class="kw">NOT</span> <span class="kw">NULL</span> <span class="kw">AS</span> DQ10
+<span class="kw">FROM</span> ranked r <span class="kw">LEFT</span> <span class="kw">JOIN</span> patients p <span class="kw">ON</span> p.patient_id = r.patient_id
+<span class="kw">ORDER</span> <span class="kw">BY</span> r.row_id;
+</code></pre>
+  </details>
+  <footer><span>Local demonstration · Synthetic records only</span><a href="exceptions.csv" download>Exceptions ↓</a><a href="encounters.csv" download>Visits ↓</a><a href="patients.csv" download>Patient keys ↓</a></footer>
+</main>
+<script>
+const root = document.documentElement;
+const toggle = document.getElementById('theme');
+function setTheme(dark) {
+  root.classList.toggle('dark', dark);
+  toggle.textContent = dark ? 'Light mode' : 'Dark mode';
+  try { localStorage.setItem('dq-theme', dark ? 'dark' : 'light'); } catch {}
+}
+try { setTheme(localStorage.getItem('dq-theme') === 'dark'); } catch {}
+toggle.onclick = () => setTheme(!root.classList.contains('dark'));
+
+const filter = document.querySelector('#filter');
+if (filter) {
+  filter.onchange = () => {
+    for (const row of document.querySelectorAll('#results tbody tr')) {
+      row.hidden = filter.value !== 'All' && row.cells[0].textContent !== filter.value;
+    }
+  };
+}
+</script>
+</body>
+</html>

@@ -1,24 +1,502 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Recovery · Test data audit</title>
-<style>
-*{box-sizing:border-box}body{margin:0 auto;background:#f2f5f8;color:#142e43;font:15px/1.5 system-ui;max-width:1110px;padding:28px 3%}
-header{background:#0d3044;color:white;border-radius:12px;padding:26px 4%;border-left:6px solid #29b8ab}
-h1{margin:8px 0;font-size:clamp(23px,4vw,35px)}h2{font-size:18px;margin:0 0 8px}
-nav{display:flex;flex-wrap:wrap;gap:18px;margin:16px 0}nav a{color:#09605e;font-weight:600}a{color:#006665;text-underline-offset:3px}
-small{color:#8adfd5;letter-spacing:2px}b{float:right;padding:7px 14px;background:#ffdcac;color:#813905;border-radius:8px}b.PASS{background:#a4ebd4;color:#054937}
-section{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
-article,aside{background:white;border:1px solid #dce5e9;border-radius:12px;padding:18px;overflow:auto}
-strong{display:block;font-size:30px}article{margin-top:14px}table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:7px;text-align:left;border-bottom:1px solid #e4ecee}th{background:#ecf5f5}p{color:#435e70}td:last-child{font-weight:600}footer{margin:18px 0}span{color:#b5e7e0}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Recovery review · Healthcare data quality</title>
+  <style>:root {
+  --paper: #f6f4ef;
+  --card: #fffefa;
+  --ink: #202541;
+  --muted: #575e73;
+  --line: #e0ded9;
+  --violet: #5c48bc;
+  --tint: #ebe7ff;
+  --warn: #aa3f24;
+  --peach: #ffe4d7;
+  --green: #006659;
+  --mint: #cdf3df;
+  --rail: #edeae4;
+  --shadow: 0 5px 20px #25204804;
+}
+:root.dark {
+  color-scheme: dark;
+  --paper: #111526;
+  --card: #1b2137;
+  --ink: #f5f5ff;
+  --muted: #bdc3d9;
+  --line: #343c58;
+  --violet: #bfb1ff;
+  --tint: #342c60;
+  --warn: #ffb598;
+  --peach: #4d2b27;
+  --green: #7ce5c6;
+  --mint: #123d3a;
+  --rail: #333853;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font:
+    15px/1.5 "Segoe UI",
+    system-ui,
+    sans-serif;
+}
+main {
+  width: min(1140px, 92%);
+  margin: auto;
+  padding: 22px 0 48px;
+}
+header,
+nav,
+footer,
+.row,
+.tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.brand {
+  font-weight: 750;
+  letter-spacing: -0.4px;
+  font-size: 18px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.logo {
+  background: #5844bc;
+  color: white;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+}
+small,
+.tag,
+.index {
+  font:
+    600 12px/1.5 ui-monospace,
+    Consolas,
+    monospace;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+small,
+p,
+footer,
+.index {
+  color: var(--muted);
+}
+a,
+summary {
+  color: var(--violet);
+  font-weight: 600;
+  text-underline-offset: 4px;
+}
+button,
+select {
+  color: var(--ink);
+  background: var(--card);
+  border: 1px solid var(--line);
+  padding: 7px 12px;
+  border-radius: 9px;
+  font: inherit;
+}
+button,
+summary,
+select {
+  cursor: pointer;
+}
+nav {
+  margin: 20px 0;
+  gap: 5px;
+  border-bottom: 1px solid var(--line);
+  justify-content: flex-start;
+}
+nav a {
+  padding: 10px 13px;
+  text-decoration: none;
+  color: var(--muted);
+  border-bottom: 3px solid transparent;
+  font-size: 14px;
+}
+nav a:hover,
+nav a[aria-current] {
+  color: var(--violet);
+  border-color: var(--violet);
+}
+nav a:nth-child(5) {
+  margin-left: auto;
+}
+.hero {
+  background: #232443;
+  color: #fff;
+  position: relative;
+  overflow: hidden;
+  border-radius: 20px;
+  padding: 28px 32px;
+  isolation: isolate;
+}
+.hero small {
+  color: #c5beff;
+}
+.hero p {
+  color: #dedff7;
+  max-width: 70ch;
+  margin: 10px 0 0;
+}
+h1 {
+  font:
+    500 clamp(28px, 4vw, 44px)/1.15 Georgia,
+    serif;
+  letter-spacing: -1px;
+  margin: 10px 0;
+}
+h2 {
+  font-size: 19px;
+  letter-spacing: -0.4px;
+  margin: 0;
+}
+.tag {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 6px;
+  letter-spacing: 0.6px;
+  background: var(--tint);
+  color: var(--violet);
+}
+.HOLD,
+.confirmed {
+  color: var(--warn);
+  background: var(--peach);
+}
+.PASS,
+.false_positive {
+  color: var(--green);
+  background: var(--mint);
+}
+.hero .tag {
+  margin-left: 10px;
+  vertical-align: middle;
+  background: #ffb89c;
+  color: #542213;
+}
+.hero .PASS {
+  background: #97eace;
+  color: #123a38;
+}
+.wave {
+  position: absolute;
+  z-index: -1;
+  right: 0;
+  bottom: 0;
+  height: 100%;
+  opacity: 0.86;
+}
+.metrics,
+.grid {
+  display: grid;
+  gap: 16px;
+  margin: 16px 0;
+  grid-template-columns: repeat(4, 1fr);
+}
+.grid {
+  grid-template-columns: 1.25fr 1fr;
+  align-items: stretch;
+}
+article,
+.metric,
+details {
+  background: var(--card);
+  padding: 20px 22px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  min-width: 0;
+  box-shadow: var(--shadow);
+}
+.metric {
+  padding: 16px 20px;
+}
+.metric strong {
+  display: block;
+  font-size: 32px;
+  letter-spacing: -1px;
+  font-weight: 650;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+}
+.metric:nth-child(2) strong {
+  color: var(--violet);
+}
+.metric:nth-child(3) strong {
+  color: var(--warn);
+}
+.metric:last-child strong {
+  color: var(--green);
+}
+p {
+  margin: 6px 0 14px;
+}
+.scroll {
+  overflow: auto;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+td,
+th {
+  padding: 10px 10px 10px 0;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+th {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+td:last-child {
+  padding-right: 0;
+}
+tbody tr:hover {
+  background: var(--paper);
+}
+td:first-child {
+  font-weight: 600;
+}
+.chart {
+  display: grid;
+  grid-template-columns: max-content 1fr min-content;
+  gap: 10px 14px;
+  align-items: center;
+  font-size: 14px;
+  margin-top: 14px;
+}
+.track {
+  background: var(--rail);
+  border-radius: 5px;
+  height: 10px;
+  overflow: hidden;
+}
+.fill {
+  height: 100%;
+  background: var(--violet);
+  border-radius: 5px;
+}
+.fill.fail {
+  background: #ef805b;
+}
+.flow {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 22px;
+  margin: 18px 0;
+}
+.step {
+  position: relative;
+  padding: 12px;
+  background: var(--paper);
+  border-radius: 10px;
+}
+.step:not(:last-child):after {
+  content: "→";
+  position: absolute;
+  left: calc(100% + 4px);
+  top: 32%;
+  color: var(--violet);
+}
+.step strong {
+  display: block;
+  margin-top: 5px;
+}
+details {
+  margin-top: 16px;
+}
+summary {
+  font-size: 16px;
+}
+pre {
+  background: #191c35;
+  color: #eceffe;
+  padding: 18px;
+  border-radius: 12px;
+  overflow: auto;
+  font:
+    14px/1.65 Consolas,
+    monospace;
+  tab-size: 4;
+}
+.kw {
+  color: #c1abff;
+  font-weight: bold;
+}
+.fn {
+  color: #79e0c3;
+}
+.num {
+  color: #ffb492;
+}
+.param {
+  color: #87caff;
+}
+footer {
+  margin-top: 20px;
+  font-size: 13px;
+}
+@media (max-width: 960px) {
+  .wave {
+    opacity: 0.18;
+  }
+  .grid {
+    grid-template-columns: 1fr;
+  }
+  nav a:nth-child(5) {
+    margin-left: 0;
+  }
+}
+@media (max-width: 680px) {
+  main {
+    width: 94%;
+    padding-top: 14px;
+  }
+  .metrics,
+  .flow {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 9px;
+  }
+  .step:not(:last-child):after {
+    display: none;
+  }
+  .hero,
+  article,
+  details {
+    padding: 16px;
+  }
+  .metric {
+    padding: 12px;
+  }
+  .metric small {
+    font-size: 10px;
+  }
+  .metric strong {
+    font-size: 26px;
+  }
+  nav a {
+    padding: 6px;
+    font-size: 13px;
+  }
+  .tools small {
+    display: none;
+  }
+  .chart {
+    font-size: 13px;
+    grid-template-columns: minmax(85px, 1fr) 1fr min-content;
+  }
+  .row {
+    gap: 6px;
+  }
+  header .brand {
+    font-size: 16px;
+  }
+  footer {
+    justify-content: flex-start;
+  }
+}
 </style>
-<header><b class="PASS">PASS</b><small>SYNTHETIC / TEST DATA</small>
-<h1>Recovery · Release review</h1><span>Masking, file checkout &amp; independent source comparison</span></header>
-<nav><a href="../incident/dashboard.html">01 Initial defects</a><a href="../replay/dashboard.html">02 Mask again</a><a href="../refresh/dashboard.html">03 Refresh</a><a href="../recovery/dashboard.html">04 Recovery</a></nav>
-<section><aside>Asset rows<strong>600</strong></aside><aside>Formats checked<strong>6</strong></aside><aside>Assets on hold<strong>0</strong></aside><aside>Flagged rows<strong>0</strong></aside></section>
-<article><h2>Release exceptions</h2><table><tr><th>Asset</th><th>Key</th><th>Reason</th><th>Score</th><th>Source matches</th><th>Unexpected fields</th></tr><tr><td colspan="6">No exceptions in this run.</td></tr></table>
-<p>Any residual match or checkout difference blocks the batch. A zero score can still indicate a damaged business field.</p>
-<a href="findings.csv">Findings</a> · <a href="inventory.csv">Field policy</a> · <a href="decision.csv">Decision</a></article>
-<article><h2>Checkout by format</h2><table><tr><th>Format</th><th>Rows</th><th>Flagged</th><th>Status</th></tr><tr><td>SQLite</td><td>100</td><td>0</td><td>PASS</td></tr><tr><td>CSV</td><td>100</td><td>0</td><td>PASS</td></tr><tr><td>JSON</td><td>100</td><td>0</td><td>PASS</td></tr><tr><td>XML</td><td>100</td><td>0</td><td>PASS</td></tr><tr><td>Fixed</td><td>100</td><td>0</td><td>PASS</td></tr><tr><td>EDI-like</td><td>100</td><td>0</td><td>PASS</td></tr></table><p>100 synthetic members repeated in six formats. The independent clean encounter fixture is also checked.</p>
-<a href="checkout.csv">Checkout CSV</a> · <a href="../clean/dashboard.html">Encounter checks</a> · <a href="../demo/dashboard.html">DQ failure demo</a></article>
-<article><h2>AI privacy review · separate queue</h2><p>4 synthetic artifacts · 1 confirmed · 1 false positive · 1 pending. Unresolved items stay in review regardless of batch status.</p>
-<table><tr><th>Artifact</th><th>Day</th><th>Signal</th><th>Decision</th></tr><tr><td>A01</td><td>2026-01-12</td><td>EMAIL_LIKE</td><td>confirmed</td></tr><tr><td>A02</td><td>2026-01-12</td><td>EMAIL_LIKE</td><td>false_positive</td></tr><tr><td>A03</td><td>2026-01-12</td><td>MEMBER_LIKE</td><td>pending</td></tr></table><footer><a href="ai_queue.csv">Review CSV</a></footer></article>
-<footer>Demo only · No live data or real release action</footer></html>
+</head>
+<body>
+<main>
+  <header>
+    <div class="brand"><span class="logo"><svg width="25" height="22" viewBox="0 0 25 22" aria-hidden="true"><path d="M1 12H6L9 3L14 20L17 9L20 12H24" stroke="currentColor" stroke-linejoin="round" fill="none" stroke-width="2.4"/></svg></span>Healthcare data quality</div>
+    <div class="tools"><small>Yuqi Han &nbsp; / &nbsp; Synthetic data</small><button id="theme">Dark mode</button></div>
+  </header>
+  <nav aria-label="Scenarios"><a href="../incident/dashboard.html" >01 Incident</a><a href="../replay/dashboard.html" >02 Replay</a><a href="../refresh/dashboard.html" >03 Refresh</a><a href="../recovery/dashboard.html" aria-current="page">04 Recovery</a><a href="../demo/dashboard.html" >Encounter audit</a><a href="../clean/dashboard.html" >Clean control</a></nav>
+  <section class="hero">
+    <svg class="wave" viewBox="0 0 350 190" aria-hidden="true"><path d="M 5 215 C 115 212 145 -50 355 38" stroke="#9e91ee" stroke-width="1.6" fill="none"/><path d="M 5 211 C 115 203 145 -44 355 44" stroke="#9e91ee" stroke-width="1.6" fill="none"/><path d="M 5 207 C 115 194 145 -38 355 50" stroke="#9e91ee" stroke-width="1.6" fill="none"/><path d="M 5 203 C 115 185 145 -32 355 56" stroke="#9e91ee" stroke-width="1.6" fill="none"/><path d="M 5 199 C 115 176 145 -26 355 62" stroke="#9e91ee" stroke-width="1.6" fill="none"/><path d="M 5 195 C 115 167 145 -20 355 68" stroke="#9e91ee" stroke-width="1.6" fill="none"/><path d="M 5 191 C 115 158 145 -14 355 74" stroke="#9e91ee" stroke-width="1.6" fill="none"/><path d="M 5 187 C 115 149 145 -8 355 80" stroke="#9e91ee" stroke-width="1.6" fill="none"/><path d="M 5 183 C 115 140 145 -2 355 86" stroke="#9e91ee" stroke-width="1.6" fill="none"/><path d="M 5 179 C 115 131 145 4 355 92" stroke="#9e91ee" stroke-width="1.6" fill="none"/><path d="M 5 175 C 115 122 145 10 355 98" stroke="#ffad83" stroke-width="1.6" fill="none"/><path d="M 5 171 C 115 113 145 16 355 104" stroke="#ffad83" stroke-width="1.6" fill="none"/><path d="M 5 167 C 115 104 145 22 355 110" stroke="#ffad83" stroke-width="1.6" fill="none"/><path d="M 5 163 C 115 95 145 28 355 116" stroke="#77d8be" stroke-width="1.6" fill="none"/><path d="M 5 159 C 115 86 145 34 355 122" stroke="#77d8be" stroke-width="1.6" fill="none"/><path d="M 5 155 C 115 77 145 40 355 128" stroke="#77d8be" stroke-width="1.6" fill="none"/><path d="M 5 151 C 115 68 145 46 355 134" stroke="#77d8be" stroke-width="1.6" fill="none"/><path d="M 5 147 C 115 59 145 52 355 140" stroke="#77d8be" stroke-width="1.6" fill="none"/><path d="M 5 143 C 115 50 145 58 355 146" stroke="#77d8be" stroke-width="1.6" fill="none"/><path d="M 5 139 C 115 41 145 64 355 152" stroke="#77d8be" stroke-width="1.6" fill="none"/><path d="M 5 135 C 115 32 145 70 355 158" stroke="#77d8be" stroke-width="1.6" fill="none"/><path d="M 5 131 C 115 23 145 76 355 164" stroke="#77d8be" stroke-width="1.6" fill="none"/></svg>
+    <small>Test data release</small> <span class="tag PASS">PASS</span>
+    <h1>Recovery review</h1>
+    <p>The regenerated batch passed checkout and source comparison across all six formats.</p>
+  </section>
+  <div class="metrics"><div class="metric"><small>Asset rows</small><strong>600</strong></div><div class="metric"><small>Formats</small><strong>6</strong></div><div class="metric"><small>Flagged rows</small><strong>0</strong></div><div class="metric"><small>Clean rows</small><strong>100.00%</strong></div></div>
+  <div class="grid">
+  <article>
+    <div class="row"><h2>File checkout</h2><a href="checkout.csv">Export CSV</a></div>
+    <p>Flagged records by format · bars show relative counts.</p>
+    <div class="chart"><span>SQLite</span><div class="track"><div class="fill " style="width:0.00%"></div></div><strong>0</strong><span>CSV</span><div class="track"><div class="fill " style="width:0.00%"></div></div><strong>0</strong><span>JSON</span><div class="track"><div class="fill " style="width:0.00%"></div></div><strong>0</strong><span>XML</span><div class="track"><div class="fill " style="width:0.00%"></div></div><strong>0</strong><span>Fixed</span><div class="track"><div class="fill " style="width:0.00%"></div></div><strong>0</strong><span>EDI-like</span><div class="track"><div class="fill " style="width:0.00%"></div></div><strong>0</strong></div>
+  </article>
+  <article>
+    <div class="row"><h2>AI privacy review</h2><a href="ai_queue.csv">Queue</a></div>
+    <p>Separate review queue · does not change release status.</p>
+    <div class="scroll"><table><thead><tr><th scope="col">Artifact</th><th scope="col">Signal</th><th scope="col">Review</th></tr></thead><tbody><tr><td>A01</td><td>EMAIL_LIKE</td><td><span class="tag confirmed">confirmed</span></td></tr><tr><td>A02</td><td>EMAIL_LIKE</td><td><span class="tag false_positive">false positive</span></td></tr><tr><td>A03</td><td>MEMBER_LIKE</td><td><span class="tag pending">pending</span></td></tr></tbody></table></div>
+  </article>
+</div>
+<article>
+  <div class="row"><h2>Release exceptions</h2></div>
+  <p>No differences found across the six copies of the 100-member fixture.</p>
+
+</article>
+<details>
+  <summary>How the release decision works</summary>
+  <div class="flow"><div class="step"><small>01</small><strong>Approve scope</strong></div><div class="step"><small>02</small><strong>Mask records</strong></div><div class="step"><small>03</small><strong>Compare fields</strong></div><div class="step"><small>04</small><strong>PASS</strong></div></div>
+  <p>Any field mismatch or source hit blocks release. Scores prioritize review. The clean encounter fixture must pass independently.</p>
+  <div class="scroll"><table><thead><tr><th scope="col">Format</th><th scope="col">Rows</th><th scope="col">Flagged</th><th scope="col">Decision</th></tr></thead><tbody><tr><td>SQLite</td><td>100</td><td>0</td><td><span class="tag PASS">PASS</span></td></tr><tr><td>CSV</td><td>100</td><td>0</td><td><span class="tag PASS">PASS</span></td></tr><tr><td>JSON</td><td>100</td><td>0</td><td><span class="tag PASS">PASS</span></td></tr><tr><td>XML</td><td>100</td><td>0</td><td><span class="tag PASS">PASS</span></td></tr><tr><td>Fixed</td><td>100</td><td>0</td><td><span class="tag PASS">PASS</span></td></tr><tr><td>EDI-like</td><td>100</td><td>0</td><td><span class="tag PASS">PASS</span></td></tr></tbody></table></div>
+</details>
+
+  <details>
+    <summary>Inspect the SQL · vnv.sql</summary>
+    <p>Each target row is compared with every reference row. The highest scoring match is shown.</p>
+    <pre><code><span class="kw">WITH</span> pairs <span class="kw">AS</span> (
+  <span class="kw">SELECT</span> t.record_id <span class="kw">AS</span> target_id, s.record_id <span class="kw">AS</span> source_id,
+         <span class="fn">upper</span>(<span class="fn">trim</span>(t.member_id)) = <span class="fn">upper</span>(<span class="fn">trim</span>(s.member_id)) <span class="kw">AS</span> id_hit,
+         <span class="fn">lower</span>(<span class="fn">trim</span>(t.email)) = <span class="fn">lower</span>(<span class="fn">trim</span>(s.email)) <span class="kw">AS</span> email_hit,
+         <span class="fn">lower</span>(<span class="fn">trim</span>(t.surname)) = <span class="fn">lower</span>(<span class="fn">trim</span>(s.surname)) <span class="kw">AS</span> name_hit,
+         t.birth_date = s.birth_date <span class="kw">AS</span> dob_hit
+  <span class="kw">FROM</span> target t <span class="kw">CROSS</span> <span class="kw">JOIN</span> reference s
+), scores <span class="kw">AS</span> (
+  <span class="kw">SELECT</span> *, id_hit * <span class="param">:member_id</span> + email_hit * <span class="param">:email</span> +
+            name_hit * <span class="param">:surname</span> + dob_hit * <span class="param">:birth_date</span> <span class="kw">AS</span> score
+  <span class="kw">FROM</span> pairs
+), ranked <span class="kw">AS</span> (
+  <span class="kw">SELECT</span> *, <span class="fn">ROW_NUMBER</span>() <span class="kw">OVER</span>
+    (<span class="kw">PARTITION</span> <span class="kw">BY</span> target_id <span class="kw">ORDER</span> <span class="kw">BY</span> score <span class="kw">DESC</span>, source_id) <span class="kw">AS</span> rn
+  <span class="kw">FROM</span> scores
+)
+<span class="kw">SELECT</span> target_id, score, id_hit, email_hit, name_hit, dob_hit
+<span class="kw">FROM</span> ranked <span class="kw">WHERE</span> rn = <span class="num">1</span> <span class="kw">AND</span> score &gt; <span class="num">0</span> <span class="kw">ORDER</span> <span class="kw">BY</span> target_id;
+</code></pre>
+  </details>
+  <footer><span>Local demonstration · Synthetic records only</span><a href="findings.csv" download>Findings ↓</a><a href="inventory.csv" download>Field policy ↓</a><a href="decision.csv" download>Decision ↓</a><a href="encounter_findings.csv" download>Encounter findings ↓</a></footer>
+</main>
+<script>
+const root = document.documentElement;
+const toggle = document.getElementById('theme');
+function setTheme(dark) {
+  root.classList.toggle('dark', dark);
+  toggle.textContent = dark ? 'Light mode' : 'Dark mode';
+  try { localStorage.setItem('dq-theme', dark ? 'dark' : 'light'); } catch {}
+}
+try { setTheme(localStorage.getItem('dq-theme') === 'dark'); } catch {}
+toggle.onclick = () => setTheme(!root.classList.contains('dark'));
+
+const filter = document.querySelector('#filter');
+if (filter) {
+  filter.onchange = () => {
+    for (const row of document.querySelectorAll('#results tbody tr')) {
+      row.hidden = filter.value !== 'All' && row.cells[0].textContent !== filter.value;
+    }
+  };
+}
+</script>
+</body>
+</html>

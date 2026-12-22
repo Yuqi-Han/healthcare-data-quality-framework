@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{title}} · Healthcare data quality</title>
+  <style>{{css}}</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="brand"><span class="logo"><svg width="25" height="22" viewBox="0 0 25 22" aria-hidden="true"><path d="M1 12H6L9 3L14 20L17 9L20 12H24" stroke="currentColor" stroke-linejoin="round" fill="none" stroke-width="2.4"/></svg></span>Healthcare data quality</div>
+    <div class="tools"><small>Yuqi Han &nbsp; / &nbsp; Synthetic data</small><button id="theme">Dark mode</button></div>
+  </header>
+  <nav aria-label="Scenarios">{{nav}}</nav>
+  <section class="hero">
+    <svg class="wave" viewBox="0 0 350 190" aria-hidden="true">{{wave}}</svg>
+    <small>{{label}}</small> <span class="tag {{status}}">{{status}}</span>
+    <h1>{{title}}</h1>
+    <p>{{intro}}</p>
+  </section>
+  <div class="metrics">{{metrics}}</div>
+  {{content}}
+  <details>
+    <summary>Inspect the SQL · {{query}}</summary>
+    <p>{{logic}}</p>
+    <pre><code>{{code}}</code></pre>
+  </details>
+  <footer><span>Local demonstration · Synthetic records only</span>{{links}}</footer>
+</main>
+<script>
+const root = document.documentElement;
+const toggle = document.getElementById('theme');
+function setTheme(dark) {
+  root.classList.toggle('dark', dark);
+  toggle.textContent = dark ? 'Light mode' : 'Dark mode';
+  try { localStorage.setItem('dq-theme', dark ? 'dark' : 'light'); } catch {}
+}
+try { setTheme(localStorage.getItem('dq-theme') === 'dark'); } catch {}
+toggle.onclick = () => setTheme(!root.classList.contains('dark'));
+
+const filter = document.querySelector('#filter');
+if (filter) {
+  filter.onchange = () => {
+    for (const row of document.querySelectorAll('#results tbody tr')) {
+      row.hidden = filter.value !== 'All' && row.cells[0].textContent !== filter.value;
+    }
+  };
+}
+</script>
+</body>
+</html>

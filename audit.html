@@ -1,24 +1,23 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{{stage}} · Test data audit</title>
-<style>
-*{box-sizing:border-box}body{margin:0 auto;background:#f2f5f8;color:#142e43;font:15px/1.5 system-ui;max-width:1110px;padding:28px 3%}
-header{background:#0d3044;color:white;border-radius:12px;padding:26px 4%;border-left:6px solid #29b8ab}
-h1{margin:8px 0;font-size:clamp(23px,4vw,35px)}h2{font-size:18px;margin:0 0 8px}
-nav{display:flex;flex-wrap:wrap;gap:18px;margin:16px 0}nav a{color:#09605e;font-weight:600}a{color:#006665;text-underline-offset:3px}
-small{color:#8adfd5;letter-spacing:2px}b{float:right;padding:7px 14px;background:#ffdcac;color:#813905;border-radius:8px}b.PASS{background:#a4ebd4;color:#054937}
-section{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
-article,aside{background:white;border:1px solid #dce5e9;border-radius:12px;padding:18px;overflow:auto}
-strong{display:block;font-size:30px}article{margin-top:14px}table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:7px;text-align:left;border-bottom:1px solid #e4ecee}th{background:#ecf5f5}p{color:#435e70}td:last-child{font-weight:600}footer{margin:18px 0}span{color:#b5e7e0}
-</style>
-<header><b class="{{status}}">{{status}}</b><small>SYNTHETIC / TEST DATA</small>
-<h1>{{stage}} · Release review</h1><span>Masking, file checkout &amp; independent source comparison</span></header>
-<nav><a href="../incident/dashboard.html">01 Initial defects</a><a href="../replay/dashboard.html">02 Mask again</a><a href="../refresh/dashboard.html">03 Refresh</a><a href="../recovery/dashboard.html">04 Recovery</a></nav>
-<section><aside>Asset rows<strong>{{rows}}</strong></aside><aside>Formats checked<strong>6</strong></aside><aside>Assets on hold<strong>{{held}}</strong></aside><aside>Flagged rows<strong>{{issues}}</strong></aside></section>
-<article><h2>Release exceptions</h2><table><tr><th>Asset</th><th>Key</th><th>Reason</th><th>Score</th><th>Source matches</th><th>Unexpected fields</th></tr>{{flags}}</table>
-<p>Any residual match or checkout difference blocks the batch. A zero score can still indicate a damaged business field.</p>
-<a href="findings.csv">Findings</a> · <a href="inventory.csv">Field policy</a> · <a href="decision.csv">Decision</a></article>
-<article><h2>Checkout by format</h2><table><tr><th>Format</th><th>Rows</th><th>Flagged</th><th>Status</th></tr>{{assets}}</table><p>100 synthetic members repeated in six formats. The independent clean encounter fixture is also checked.</p>
-<a href="checkout.csv">Checkout CSV</a> · <a href="../clean/dashboard.html">Encounter checks</a> · <a href="../demo/dashboard.html">DQ failure demo</a></article>
-<article><h2>AI privacy review · separate queue</h2><p>4 synthetic artifacts · {{confirmed}} confirmed · {{false_positive}} false positive · {{pending}} pending. Unresolved items stay in review regardless of batch status.</p>
-<table><tr><th>Artifact</th><th>Day</th><th>Signal</th><th>Decision</th></tr>{{queue}}</table><footer><a href="ai_queue.csv">Review CSV</a></footer></article>
-<footer>Demo only · No live data or real release action</footer></html>
+<div class="grid">
+  <article>
+    <div class="row"><h2>File checkout</h2><a href="checkout.csv">Export CSV</a></div>
+    <p>Flagged records by format · bars show relative counts.</p>
+    <div class="chart">{{bars}}</div>
+  </article>
+  <article>
+    <div class="row"><h2>AI privacy review</h2><a href="ai_queue.csv">Queue</a></div>
+    <p>Separate review queue · does not change release status.</p>
+    {{queue}}
+  </article>
+</div>
+<article>
+  <div class="row"><h2>Release exceptions</h2>{{filter}}</div>
+  <p>{{reason}}</p>
+{{exceptions}}
+</article>
+<details>
+  <summary>How the release decision works</summary>
+  {{flow}}
+  <p>Any field mismatch or source hit blocks release. Scores prioritize review. The clean encounter fixture must pass independently.</p>
+  {{assets}}
+</details>

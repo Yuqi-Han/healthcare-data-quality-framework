@@ -1,8 +1,34 @@
 # Healthcare Data Quality Framework
 
-**Can a masked test dataset still contain source values after a refresh?** This independent portfolio project uses Python and SQLite to test six synthetic representations of a member feed. It checks for residual source values, unexpected changes to business fields and broken encounter relationships. A separate work queue illustrates daily privacy review of AI-generated text.
+[![Validation](https://github.com/Yuqi-Han/healthcare-data-quality-framework/actions/workflows/quality.yml/badge.svg)](https://github.com/Yuqi-Han/healthcare-data-quality-framework/actions/workflows/quality.yml)
+![Python](https://img.shields.io/badge/Python-3.10%2B-5844bc)
+![Database](https://img.shields.io/badge/SQL-SQLite-232443)
+![Data](https://img.shields.io/badge/Data-Synthetic-137464)
 
-[Field policy](config/policy.ini) · [V&V SQL](sql/vnv.sql) · [Sample findings](reports/incident/findings.csv) · [Review SOP](docs/runbook.md) · [Encounter checks](docs/encounters.md)
+A refreshed test file can pass a row count check and still contain sensitive source values. This demo catches that failure by comparing every masked record with every source candidate, even when their keys differ.
+
+[Workflow diagrams](docs/workflows.md) · [Validation SQL](sql/vnv.sql) · [Sample findings](reports/incident/findings.csv) · [Review guide](docs/runbook.md)
+
+![Initial masking review with four blocked records across six file and database formats](docs/dashboard.png)
+
+## What stops a release?
+
+```mermaid
+flowchart TD
+    A[Approved field policy] --> B[Mask six synthetic copies]
+    B --> C[Verify retained fields and keys]
+    B --> D[Check for source values]
+    E[Check encounter integrity] --> F{Any findings?}
+    C --> F
+    D --> F
+    F -->|Yes| G[HOLD for investigation]
+    F -->|No| H[PASS]
+    style B fill:#e8e2ff,color:#332171,stroke:#7563bb
+    style G fill:#ffe2d5,color:#712710,stroke:#c45a39
+    style H fill:#c8f2df,color:#143b33,stroke:#258473
+```
+
+Try **03 Refresh** to see a cross-row match. Return to **01 Incident** and filter for **Fixed** to see a different failure. The plan field changed even though the privacy score is zero. Expand the SQL panel to inspect the exact query used by the validator.
 
 ## Run the demo
 
@@ -14,7 +40,7 @@ python -m unittest -v
 python run.py --stage recovery --strict
 ```
 
-On Windows, use `py` if needed. Open **reports/incident/dashboard.html** locally and follow the four links at the top. The ZIP contains all reports and runs offline. A GitHub file preview shows HTML source. A single stage refreshes only its own audit folder plus the two encounter reports. On Linux, `bash run_demo.sh` runs tests and the full demo. Run the default command after any changes to rebuild every dashboard.
+On Windows, use `py` if needed. Open **reports/index.html** locally and follow the scenario links at the top. The ZIP contains all reports and runs offline. A GitHub file preview shows HTML source. A single stage refreshes only its own audit folder plus the two encounter reports. On Linux, `bash run_demo.sh` runs tests and the full demo. Run the default command after any changes to rebuild every dashboard.
 
 ## What the four runs show
 
@@ -54,3 +80,13 @@ A score of 60 or higher prioritizes investigation. The refresh case scores 80. A
 - CI runs the full scenario set and checks a clean recovery using strict mode. The default command allows expected HOLD scenarios. Strict mode returns 1 on any selected HOLD. Invalid configuration or data raises an error. Do not use outputs from a previous run if a run aborts.
 - This demonstration uses known fields, simple transformations and small controlled datasets. The SQL cross join scales quadratically. Independent full-field matching complements an expected-output comparison that shares the masking function. Neither proves de-identification. The text patterns are deliberately narrow. No live databases, PDF/TIFF processing, production EDI parsing, cloud transfers or regulatory certifications are represented.
 - All data, scores and example policies are fictional. Do not use this demonstration with real personal data.
+
+## Publishing the dashboard
+
+The optional *Publish synthetic dashboards* workflow runs manually on main. Select GitHub Actions as the Pages source in repository settings, then run that workflow. It publishes the contents of reports/ including downloadable synthetic CSVs. Inspect the directory before deploying. The default push workflow only tests the project.
+
+## Design notes
+
+- Python generates six standalone pages from [one layout](web/layout.html) and [one stylesheet](web/style.css). No third-party scripts are required.
+- The token map uses sorted distinct member keys so input order does not change aliases within the same batch. A change in membership can still change tokens.
+- Rebuild with `python run.py` after editing templates. Keep the extracted folder together for navigation and downloads.
